@@ -1,0 +1,41 @@
+import { calculateProjections } from '@/lib/finance';
+
+describe('calculateProjections', () => {
+  it('should calculate correct values for 0 return', () => {
+    const principal = 1000;
+    const monthly = 0;
+    const years = 1;
+    const rate = 0;
+    const vol = 0;
+    
+    const results = calculateProjections(principal, monthly, years, rate, vol);
+    // Year 0 + Year 1
+    expect(results).toHaveLength(2);
+    expect(results[1].value).toBe(1000);
+  });
+
+  it('should calculate compound interest correctly', () => {
+    const principal = 1000;
+    const monthly = 0;
+    const years = 1;
+    const rate = 0.10; // 10%
+    const vol = 0;
+    
+    const results = calculateProjections(principal, monthly, years, rate, vol);
+    // 1000 * (1.00833...)^12 approx 1104.7
+    expect(results[1].value).toBeGreaterThan(1100);
+    expect(results[1].value).toBeLessThan(1105);
+  });
+  
+  it('should handle volatility range', () => {
+    const principal = 1000;
+    const years = 1;
+    const vol = 0.1;
+    const results = calculateProjections(principal, 0, years, 0, vol);
+    
+    // Mean = 1000
+    // Range = 1000 * 0.1 * sqrt(1) = 100
+    expect(results[1].optimistic).toBe(1100);
+    expect(results[1].pessimistic).toBe(900);
+  });
+});
